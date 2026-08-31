@@ -7,7 +7,7 @@ services:
       - .env
     volumes:
       - ./logs:/app/logs
-      - /mnt/fonte_de_dados:/mnt/fonte_de_dados
+      - ./bi_montado:/mnt/fonte_de_dados
     restart: unless-stopped
     networks:
       - n8n_default
