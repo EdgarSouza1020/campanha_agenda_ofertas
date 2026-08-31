@@ -7,7 +7,7 @@ from typing import Iterator
 
 import openpyxl
 
-from config import (
+from agente_nomes_campanhas.config import (
     CAMINHO_EDITAR_ARQUIVO,
     COLUNA,
     COLUNA_CAMPANHA,

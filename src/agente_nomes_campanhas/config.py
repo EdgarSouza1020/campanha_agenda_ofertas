@@ -1,6 +1,7 @@
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent
+# src/agente_nomes_campanhas/config.py -> sobe 3 niveis para chegar na raiz do projeto
+BASE_DIR = Path(__file__).resolve().parents[2]
 
 PASTA_VARRER = r"\\bi\Fonte de Dados\Agenda Ofertas"
 CAMINHO_EDITAR_ARQUIVO = r"\\bi\Fonte de Dados\dimensao_publica\dim_campanha_precificacao.xlsx"
