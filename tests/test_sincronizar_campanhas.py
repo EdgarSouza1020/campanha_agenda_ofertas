@@ -38,7 +38,9 @@ def test_coletar_nomes_distintos_usa_fallback_por_posicao(tmp_path, logger):
     assert nomes == {"Campanha Fallback"}
 
 
-def test_atualizar_base_adiciona_novos_e_ignora_existentes(tmp_path, logger):
+def test_atualizar_base_adiciona_novos_e_ignora_existentes(tmp_path, logger, monkeypatch):
+    monkeypatch.setattr(sincronizar_campanhas, "MODO_SIMULACAO", False)
+
     caminho_base = tmp_path / "base.xlsx"
     wb = openpyxl.Workbook()
     ws = wb.active
@@ -71,6 +73,7 @@ def test_executar_sincronizacao_fim_a_fim(tmp_path, monkeypatch):
     monkeypatch.setattr(sincronizar_campanhas, "PASTA_VARRER", str(pasta_varrer))
     monkeypatch.setattr(sincronizar_campanhas, "CAMINHO_EDITAR_ARQUIVO", str(caminho_base))
     monkeypatch.setattr(sincronizar_campanhas, "PASTA_LOGS", tmp_path / "logs")
+    monkeypatch.setattr(sincronizar_campanhas, "MODO_SIMULACAO", False)
 
     resultado = sincronizar_campanhas.executar_sincronizacao()
 

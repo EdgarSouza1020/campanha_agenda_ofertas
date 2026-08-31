@@ -1,11 +1,12 @@
 import os
 
 from dotenv import load_dotenv
+
+load_dotenv()  # precisa rodar antes dos imports abaixo, que ja leem variaveis de ambiente
+
 from fastapi import FastAPI, Header, HTTPException
 
 from agente_nomes_campanhas.sincronizar_campanhas import executar_sincronizacao
-
-load_dotenv()
 
 app = FastAPI(title="Agente de Nomes de Campanhas")
 
