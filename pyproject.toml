@@ -9,6 +9,9 @@ description = "Varre planilhas de campanhas e sincroniza nomes novos na base de 
 requires-python = ">=3.11"
 dependencies = [
     "openpyxl==3.1.5",
+    "fastapi==0.115.6",
+    "uvicorn[standard]==0.34.0",
+    "python-dotenv==1.0.1",
 ]
 
 [project.optional-dependencies]

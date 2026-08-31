@@ -199,7 +199,12 @@ def atualizar_base(nomes_encontrados: set, caminho_base: Path, logger: logging.L
     return len(novos), novos
 
 
-def main() -> None:
+def executar_sincronizacao() -> dict:
+    """Roda a sincronizacao completa e devolve um resumo do resultado.
+
+    Usado tanto pelo `main()` (linha de comando) quanto pelo endpoint da API,
+    para as duas formas de disparo compartilharem a mesma logica.
+    """
     logger = configurar_log()
     logger.info("=== Iniciando sincronizacao de campanhas ===")
 
@@ -207,11 +212,13 @@ def main() -> None:
     caminho_base = Path(CAMINHO_EDITAR_ARQUIVO)
 
     if not pasta.is_dir():
-        logger.error("Pasta nao encontrada ou inacessivel: %s", pasta)
-        return
+        erro = "Pasta nao encontrada ou inacessivel: %s" % pasta
+        logger.error(erro)
+        return {"sucesso": False, "erro": erro}
     if not caminho_base.is_file():
-        logger.error("Arquivo base nao encontrado ou inacessivel: %s", caminho_base)
-        return
+        erro = "Arquivo base nao encontrado ou inacessivel: %s" % caminho_base
+        logger.error(erro)
+        return {"sucesso": False, "erro": erro}
 
     data_hoje = datetime.now().strftime("%Y-%m-%d")
 
@@ -224,17 +231,28 @@ def main() -> None:
             "nomes distintos encontrados na varredura",
         )
 
-        _, novos = atualizar_base(nomes, caminho_base, logger)
+        total_novos, novos = atualizar_base(nomes, caminho_base, logger)
         _salvar_lista(
             novos,
             PASTA_LOGS / ("nomes_novos_%s.txt" % data_hoje),
             logger,
             "nomes que nao estavam na base",
         )
-    except Exception:  # pylint: disable=broad-except
+        return {
+            "sucesso": True,
+            "total_nomes_distintos": len(nomes),
+            "total_novos": total_novos,
+            "novos": novos,
+        }
+    except Exception as exc:  # pylint: disable=broad-except
         logger.exception("Erro inesperado durante a execucao")
+        return {"sucesso": False, "erro": str(exc)}
     finally:
         logger.info("=== Fim da execucao ===")
+
+
+def main() -> None:
+    executar_sincronizacao()
 
 
 if __name__ == "__main__":

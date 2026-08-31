@@ -10,12 +10,13 @@ os nomes que ainda não existem na base.
 agente_nomes_campanhas/
 ├── src/agente_nomes_campanhas/   # código-fonte (pacote Python)
 │   ├── config.py                 # caminhos e parâmetros configuráveis
-│   └── sincronizar_campanhas.py  # lógica principal
+│   ├── sincronizar_campanhas.py  # lógica principal
+│   └── api.py                    # API HTTP (FastAPI) usada pelo n8n
 ├── tests/                        # testes automatizados (pytest)
 ├── docs/                         # documentação detalhada (deploy, arquitetura)
 ├── logs/                         # logs gerados em cada execução (não versionado)
-├── pyproject.toml                # metadados e dependências do projeto
-└── requirements.txt              # dependências (uso simples/produção)
+├── .env                          # segredos locais (não versionado, ver .env.example)
+└── pyproject.toml                # metadados e dependências do projeto
 ```
 
 ## Instalação (ambiente de desenvolvimento)
@@ -52,6 +53,18 @@ sincronizar-campanhas
 
 Os logs de cada execução ficam em `logs/AAAA-MM-DD.log`, junto com listas em texto dos
 nomes distintos encontrados e dos nomes novos adicionados.
+
+## API (usada pelo n8n)
+
+Copie `.env.example` para `.env` e defina uma `API_KEY` (qualquer texto secreto). Depois:
+
+```bash
+uvicorn agente_nomes_campanhas.api:app --host 0.0.0.0 --port 8000
+```
+
+- `GET /saude` → verifica se o serviço está no ar.
+- `POST /sincronizar` (com o cabeçalho `X-API-Key: <sua chave>`) → dispara a sincronização e
+  devolve um resumo em JSON.
 
 ## Testes
 

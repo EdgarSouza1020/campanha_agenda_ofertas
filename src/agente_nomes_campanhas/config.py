@@ -25,4 +25,4 @@ PLANILHA_BASE = None
 PASTA_LOGS = BASE_DIR / "logs"
 
 # Se True, apenas loga o que seria feito, sem gravar nada em CAMINHO_EDITAR_ARQUIVO.
-MODO_SIMULACAO = False
+MODO_SIMULACAO = True

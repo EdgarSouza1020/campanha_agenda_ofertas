@@ -3,6 +3,7 @@ import logging
 import openpyxl
 import pytest
 
+import agente_nomes_campanhas.sincronizar_campanhas as sincronizar_campanhas
 from agente_nomes_campanhas.sincronizar_campanhas import atualizar_base, coletar_nomes_distintos
 
 
@@ -54,3 +55,28 @@ def test_atualizar_base_adiciona_novos_e_ignora_existentes(tmp_path, logger):
     ws_resultado = wb_resultado.active
     linhas = [tuple(linha) for linha in ws_resultado.iter_rows(min_row=2, values_only=True)]
     assert ("Campanha Nova", "Campanha Nova", 2) in linhas
+
+
+def test_executar_sincronizacao_fim_a_fim(tmp_path, monkeypatch):
+    pasta_varrer = tmp_path / "agenda"
+    pasta_varrer.mkdir()
+    (pasta_varrer / "agenda.csv").write_text("NOME\nCampanha Nova\n", encoding="utf-8")
+
+    caminho_base = tmp_path / "base.xlsx"
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.append(["campanha_map", "campanha", "id_campanha"])
+    wb.save(caminho_base)
+
+    monkeypatch.setattr(sincronizar_campanhas, "PASTA_VARRER", str(pasta_varrer))
+    monkeypatch.setattr(sincronizar_campanhas, "CAMINHO_EDITAR_ARQUIVO", str(caminho_base))
+    monkeypatch.setattr(sincronizar_campanhas, "PASTA_LOGS", tmp_path / "logs")
+
+    resultado = sincronizar_campanhas.executar_sincronizacao()
+
+    assert resultado == {
+        "sucesso": True,
+        "total_nomes_distintos": 1,
+        "total_novos": 1,
+        "novos": ["Campanha Nova"],
+    }
